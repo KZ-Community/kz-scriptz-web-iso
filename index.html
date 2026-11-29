@@ -3,168 +3,227 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Universal ISO Cheat & PNACH Generator</title>
+  <title>Universal ISO & PNACH Studio</title>
   <style>
     :root {
       --bg: #090d16;
-      --card-bg: rgba(19, 27, 43, 0.75);
-      --border: rgba(59, 130, 246, 0.2);
+      --card-bg: rgba(19, 27, 43, 0.8);
+      --border: rgba(59, 130, 246, 0.25);
+      --border-hover: rgba(59, 130, 246, 0.6);
       --primary: #3b82f6;
       --primary-hover: #2563eb;
       --accent: #10b981;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
+
     * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+
     body {
-      margin: 0; padding: 16px; background: var(--bg); color: var(--text);
-      min-height: 100vh; display: flex; justify-content: center; align-items: center;
+      margin: 0; padding: 16px;
+      background: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(59, 130, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
     }
+
     .container { width: 100%; max-width: 600px; }
+
     header { text-align: center; margin-bottom: 20px; }
-    header h1 { font-size: 1.4rem; margin: 0; color: #60a5fa; }
-    header p { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    header h1 {
+      font-size: 1.5rem; margin: 0;
+      background: linear-gradient(135deg, #60a5fa, #34d399);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    header p { margin: 6px 0 0; font-size: 0.8rem; color: var(--muted); }
+
     .card {
-      background: var(--card-bg); backdrop-filter: blur(12px);
-      border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 14px;
+      background: var(--card-bg);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border); border-radius: 16px;
+      padding: 18px; margin-bottom: 14px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      transition: border-color 0.3s;
     }
-    .card-title { font-size: 0.9rem; font-weight: 700; margin-bottom: 10px; color: #e2e8f0; }
+    .card:hover { border-color: var(--border-hover); }
+
+    .card-title {
+      font-size: 0.9rem; font-weight: 700; margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px; color: #e2e8f0;
+    }
+
     .dropzone {
-      border: 2px dashed rgba(59, 130, 246, 0.3); background: rgba(59, 130, 246, 0.02);
-      padding: 20px; text-align: center; border-radius: 10px; cursor: pointer; transition: 0.2s;
+      border: 2px dashed rgba(59, 130, 246, 0.35);
+      background: rgba(59, 130, 246, 0.03);
+      padding: 22px 14px; text-align: center; border-radius: 12px;
+      cursor: pointer; transition: 0.2s;
     }
-    .dropzone:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.06); }
+    .dropzone:hover { border-color: var(--primary); background: rgba(59, 130, 246, 0.08); }
     input[type="file"] { display: none; }
-    .path-box {
-      background: #05070a; border: 1px solid var(--border); padding: 10px; border-radius: 8px;
-      font-family: monospace; font-size: 0.75rem; color: var(--accent); word-break: break-all; margin-top: 8px;
+
+    .file-status {
+      margin-top: 10px; font-size: 0.8rem; color: var(--accent);
+      word-break: break-all; background: rgba(16, 185, 129, 0.08);
+      padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2);
     }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
-    label { font-size: 0.75rem; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    @media (max-width: 480px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .input-group { display: flex; flex-direction: column; gap: 4px; }
+    label { font-size: 0.72rem; color: var(--muted); font-weight: 600; text-transform: uppercase; }
+
     input[type="text"], textarea {
-      width: 100%; background: #0b0f17; border: 1px solid var(--border);
-      color: var(--text); padding: 10px; border-radius: 8px; font-size: 0.85rem; outline: none;
+      width: 100%; background: rgba(10, 15, 26, 0.9);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 10px 12px; border-radius: 8px; font-size: 0.85rem; outline: none;
     }
-    textarea { font-family: monospace; min-height: 130px; resize: vertical; }
+    input[type="text"]:focus, textarea:focus { border-color: var(--primary); }
+
+    textarea {
+      font-family: 'Courier New', Courier, monospace;
+      min-height: 140px; resize: vertical; line-height: 1.4;
+    }
+
     .btn {
-      width: 100%; padding: 12px; border: none; border-radius: 8px;
-      font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 8px;
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer; transition: 0.2s;
+      display: flex; justify-content: center; align-items: center; gap: 8px;
     }
-    .btn-primary { background: var(--primary); color: white; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .status { font-size: 0.8rem; color: var(--accent); margin-top: 8px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #3b82f6, #2563eb); color: white;
+      box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4); margin-top: 10px;
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #2563eb, #1d4ed8); }
+
+    .path-hint {
+      font-size: 0.75rem; color: var(--muted); margin-bottom: 6px;
+    }
+    .path-box {
+      background: #05070a; border: 1px solid var(--border); padding: 8px 12px;
+      border-radius: 8px; font-family: monospace; font-size: 0.72rem; color: var(--accent);
+      word-break: break-all;
+    }
   </style>
 </head>
 <body>
 
 <div class="container">
   <header>
-    <h1>🎮 Universal ISO Cheat Generator</h1>
-    <p>รองรับทุกไฟล์ ISO ดึง Serial & สร้างไฟล์สูตรอัตโนมัติ</p>
+    <h1>⚡ Universal ISO Cheat Studio</h1>
+    <p>ระบบเลือกไฟล์ ISO สแกนรหัสเกม และสร้างไฟล์สูตรโกงอัตโนมัติ</p>
   </header>
 
-  <!-- 1. เลือกไฟล์ ISO ทุกเกม -->
+  <!-- 1. เลือกไฟล์ ISO -->
   <div class="card">
     <div class="card-title">📂 1. เลือกไฟล์เกม ISO ในเครื่อง</div>
-    <label class="dropzone" for="isoFile">
-      <div style="font-size: 1.5rem; margin-bottom: 4px;">💿</div>
-      <strong>แตะเพื่อเลือกไฟล์ .iso ของเกมใดก็ได้</strong>
-      <div style="font-size: 0.75rem; color: var(--muted); margin-top: 4px;">ระบบจะสแกนหา Serial และคำนวณรหัสเกมให้อัตโนมัติ</div>
+    <label class="dropzone" for="isoInput">
+      <div style="font-size: 1.6rem; margin-bottom: 4px;">🎮</div>
+      <strong style="font-size: 0.85rem;">แตะเพื่อเลือกไฟล์เกม (.iso / .bin / .cso)</strong>
+      <div style="font-size: 0.72rem; color: var(--muted); margin-top: 4px;">ระบบจะดึงข้อมูลโครงสร้างไฟล์เพื่อหากลุ่มรหัส Serial อัตโนมัติ</div>
     </label>
-    <input type="file" id="isoFile" accept=".iso,.bin,.cso">
-    <div id="scanStatus" class="status">สถานะ: รอเลือกไฟล์ ISO...</div>
+    <input type="file" id="isoInput" accept=".iso,.bin,.cso">
+    <div id="fileStatus" class="file-status" style="display: none;"></div>
 
     <div class="grid-2">
-      <div>
-        <label>Game Serial</label>
-        <input type="text" id="serialOutput" value="ULUS-00000">
+      <div class="input-group">
+        <label>Game Serial / Code</label>
+        <input type="text" id="serialInput" value="SLUS-20946">
       </div>
-      <div>
-        <label>Game ID / CRC</label>
-        <input type="text" id="crcOutput" value="00000000">
+      <div class="input-group">
+        <label>File Prefix Name</label>
+        <input type="text" id="crcInput" value="F0A235B4">
       </div>
     </div>
   </div>
 
-  <!-- 2. เส้นทางเป้าหมาย -->
+  <!-- 2. เส้นทางเป้าหมายพาทโฟลเดอร์ -->
   <div class="card">
-    <div class="card-title">📁 2. โฟลเดอร์ปลายทาง (Target Path)</div>
-    <div style="font-size: 0.8rem; color: var(--muted);">ไฟล์ชีทจะถูกบันทึกพร้อมชื่อตรงกับรหัสเกมเพื่อใช้อ่านบนอีมูเลเตอร์ทันที:</div>
+    <div class="card-title">📁 2. โฟลเดอร์เป้าหมายบนมือถือ</div>
+    <div class="path-hint">เมื่อดาวน์โหลดแล้วให้นำไปวางไว้ที่พาทนี้:</div>
     <div class="path-box">/storage/emulated/0/GAME/PSP/PSP/Cheats/</div>
   </div>
 
-  <!-- 3. พรีวิวและบันทึก -->
+  <!-- 3. โค้ดสูตรและปุ่มบันทึก -->
   <div class="card">
-    <div class="card-title">📝 3. โค้ดสูตรโกง (Cheat Codes)</div>
-    <textarea id="cheatCodeBox">_S ULUS-00000
-_G Universal Game Title
-_C0 Infinite Health / HP Max
-_L 0x20000000 0x00000000
-_C0 Max Money / Resources
-_L 0x20000004 0x05F5E100</textarea>
-
-    <button class="btn btn-primary" onclick="downloadCheatFile()">💾 ดาวน์โหลดไฟล์สูตรไปเก็บที่โฟลเดอร์เป้าหมาย</button>
+    <div class="card-title">📝 3. โค้ดสูตร PNACH / Cheat</div>
+    <div class="input-group">
+      <textarea id="pnachOutput"></textarea>
+    </div>
+    <button class="btn btn-primary" onclick="downloadCheatFile()">💾 ดาวน์โหลดไฟล์สูตรไปใช้งาน</button>
   </div>
 </div>
 
 <script>
-  const isoFile = document.getElementById('isoFile');
-  const scanStatus = document.getElementById('scanStatus');
-  const serialOutput = document.getElementById('serialOutput');
-  const crcOutput = document.getElementById('crcOutput');
-  const cheatCodeBox = document.getElementById('cheatCodeBox');
+  const isoInput = document.getElementById('isoInput');
+  const fileStatus = document.getElementById('fileStatus');
+  const serialInput = document.getElementById('serialInput');
+  const crcInput = document.getElementById('crcInput');
+  const pnachOutput = document.getElementById('pnachOutput');
 
-  let detectedGameName = "Custom_Game";
+  let currentGameTitle = "Custom Game Title";
 
-  // ฟังก์ชันสแกนหา Serial จากไฟล์ ISO โดยตรง (รองรับทุกเกม)
-  isoFile.addEventListener('change', async (e) => {
+  // ฟังก์ชันสแกนไฟล์ ISO เบื้องต้นเพื่อดึง Serial
+  isoInput.addEventListener('change', async (e) => {
     const file = e.target.files[0];
     if (!file) return;
 
-    scanStatus.textContent = "⏳ กำลังสแกนโครงสร้างไฟล์ ISO...";
+    const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+    fileStatus.style.display = "block";
+    fileStatus.innerHTML = `✅ เลือกไฟล์สำเร็จ: <b>${file.name}</b> (${sizeMB} MB)`;
+    
+    currentGameTitle = file.name.replace(/\.[^/.]+$/, "");
+
     try {
-      // อ่านส่วนหัวของไฟล์ ISO (2MB แรก) เพื่อค้นหารหัส Serial เช่น ULUS, ULES, SLUS, SCES
+      // อ่านส่วนหัวไฟล์ 2MB แรกเพื่อหาคีย์ Serial (เช่น SLUS, ULUS, SLES)
       const slice = file.slice(0, 2 * 1024 * 1024);
       const buffer = await slice.arrayBuffer();
       const text = new TextDecoder('ascii', { fatal: false }).decode(new Uint8Array(buffer));
-
-      // ค้นหารูปแบบ Serial ทั่วไปของเกม (เช่น ULUS-12345 หรือ SLES_543.21)
       const match = text.match(/([A-Z]{4})[-_](\d{3})[^\d]?(\d{2})/);
-      
+
       if (match) {
         const serial = `${match[1]}-${match[2]}${match[3]}`;
-        serialOutput.value = serial;
-        crcOutput.value = `${match[1]}${match[2]}${match[3]}`;
-        detectedGameName = file.name.replace(/\.[^/.]+$/, "");
-        
-        scanStatus.textContent = `✅ สแกนสำเร็จ! พบรหัสเกม: ${serial}`;
-        
-        // อัปเดตรหัสในกล่องโค้ดอัตโนมัติ
-        cheatCodeBox.value = `_S ${serial}\n_G ${detectedGameName}\n_C0 Infinite Health (อมตะ)\n_L 0x20000000 0x00000000\n_C0 Max Money (เงินเต็ม)\n_L 0x20000004 0x05F5E100`;
+        serialInput.value = serial;
+        crcInput.value = `${match[1]}${match[2]}${match[3]}`;
       } else {
-        // กรณีไม่พบรหัสอัตโนมัติ ให้ใช้ชื่อไฟล์ตั้งต้น
-        const fallbackSerial = "ULUS-99999";
-        serialOutput.value = fallbackSerial;
-        crcOutput.value = "ULUS99999";
-        detectedGameName = file.name.replace(/\.[^/.]+$/, "");
-        scanStatus.textContent = "⚠️ ไม่พบ Serial ชัดเจนใน Header แต่สามารถสร้างไฟล์สูตรได้ปกติ";
-        cheatCodeBox.value = `_S ${fallbackSerial}\n_G ${detectedGameName}\n_C0 Custom Cheat\n_L 0x20000000 0x00000000`;
+        serialInput.value = "SLUS-00000";
+        crcInput.value = currentGameTitle.substring(0, 8).toUpperCase();
       }
     } catch (err) {
-      scanStatus.textContent = "❌ เกิดข้อผิดพลาดในการสแกนไฟล์: " + err.message;
+      console.error(err);
     }
+    updateTextTemplate();
   });
 
-  // ฟังก์ชันดาวน์โหลดไฟล์สูตร (ชื่อไฟล์จะตรงกับรหัส Serial เช่น ULUS-12345.ini หรือ .txt)
+  function updateTextTemplate() {
+    const serial = serialInput.value.trim() || "SLUS-00000";
+    pnachOutput.value = [
+      `gametitle=${currentGameTitle} [${serial}]`,
+      `// สร้างโดยระบบ Universal ISO Studio`,
+      ``,
+      `// ตัวอย่างสูตรโกง (สามารถแก้ไขเพิ่มเติมได้ที่นี่)`,
+      `patch=1,EE,20000000,extended,00000000`
+    ].join('\n');
+  }
+
+  serialInput.addEventListener('input', updateTextTemplate);
+  updateTextTemplate();
+
+  // ฟังก์ชันดาวน์โหลดไฟล์
   function downloadCheatFile() {
-    const serial = serialOutput.value.trim() || "CHEAT";
-    const content = cheatCodeBox.value;
+    const prefix = (crcInput.value.trim() || "cheat").replace(/[^0-9A-Z]/gi, '');
+    const content = pnachOutput.value;
     
     const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    // บันทึกไฟล์ชื่อตามรหัสเกม เพื่อให้นำไปวางใน /storage/emulated/0/GAME/PSP/PSP/Cheats/ ได้ทันที
-    a.download = `${serial}.ini`;
+    a.download = `${prefix}.pnach`;
     a.click();
   }
 </script>
